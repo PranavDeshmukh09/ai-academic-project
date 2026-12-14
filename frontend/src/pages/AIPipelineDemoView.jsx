@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { BASE_URL } from '../services/api';
 
 export default function AIPipelineDemoView() {
   const [phase, setPhase] = useState('dashboard'); // 'dashboard', 'loading', 'results'
@@ -47,7 +48,7 @@ export default function AIPipelineDemoView() {
         return;
       }
       try {
-        const response = await fetch('http://localhost:8000/projects/', {
+        const response = await fetch(`${BASE_URL}/projects/`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -75,7 +76,7 @@ export default function AIPipelineDemoView() {
     setError('');
     
     try {
-      const response = await fetch('http://localhost:8000/initialize', {
+      const response = await fetch(`${BASE_URL}/initialize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project_id: selectedProjectId })
@@ -106,7 +107,7 @@ export default function AIPipelineDemoView() {
     setIsChatting(true);
 
     try {
-      const response = await fetch('http://localhost:8000/chat', {
+      const response = await fetch(`${BASE_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project_id: selectedProjectId, message: userMessage })

@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { apiService } from '../services/api';
+
+// Helper to sanitize markdown content and remove reasoning artifacts
+const cleanMarkdownContent = (text) => {
+  if (!text) return '';
+  let cleaned = String(text);
+  cleaned = cleaned.replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '');
+  cleaned = cleaned.replace(/<\/?reasoning>/gi, '');
+  cleaned = cleaned.replace(/^```(?:markdown)?\n([\s\S]*?)\n```$/i, '$1');
+  return cleaned.trim();
+};
 
 // --- Vector Icons ---
 const UsersIcon = () => (
@@ -866,21 +877,23 @@ export default function FacultyMyTeamsView({ onSelectProject, currentTheme = 'pa
             isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
           }`}>
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b pb-4 border-slate-200/60 dark:border-slate-800">
+            <div className="flex items-start justify-between border-b pb-4 border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-3">
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-base shadow-xs">
                   {selectedTeamModal.studentName.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="text-lg font-black">{selectedTeamModal.studentName}</h3>
-                  <p className="text-xs text-slate-400 font-semibold">
+                  <h3 className={`text-lg font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>{selectedTeamModal.studentName}</h3>
+                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     Student ID: #{selectedTeamModal.studentId} • {selectedTeamModal.department} • Year {selectedTeamModal.year}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedTeamModal(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                }`}
               >
                 ✕
               </button>
@@ -891,35 +904,35 @@ export default function FacultyMyTeamsView({ onSelectProject, currentTheme = 'pa
               {/* Project Card */}
               <div className={`p-4 rounded-xl border space-y-2 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-indigo-400">Capstone Project Title</span>
-                  <span className="text-[10px] font-bold text-slate-400">Proj #{selectedTeamModal.project_id || 'N/A'}</span>
+                  <span className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">Capstone Project Title</span>
+                  <span className={`text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Proj #{selectedTeamModal.project_id || 'N/A'}</span>
                 </div>
-                <h4 className="text-sm font-bold">{selectedTeamModal.projectTitle}</h4>
-                <p className="text-slate-400">{selectedTeamModal.domain} Domain</p>
+                <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{selectedTeamModal.projectTitle}</h4>
+                <p className={isDark ? 'text-slate-400' : 'text-slate-600'}>{selectedTeamModal.domain} Domain</p>
               </div>
 
               {/* Grid of Key Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-slate-400">Project Guide</span>
-                  <p className="font-bold text-slate-200 mt-1">{selectedTeamModal.projectGuide}</p>
+                  <span className={`text-[10px] font-black uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Project Guide</span>
+                  <p className={`font-bold mt-1 ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{selectedTeamModal.projectGuide}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-slate-400">Current Phase</span>
-                  <p className="font-bold text-slate-200 mt-1">{selectedTeamModal.currentPhase}</p>
+                  <span className={`text-[10px] font-black uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Current Phase</span>
+                  <p className={`font-bold mt-1 ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{selectedTeamModal.currentPhase}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-slate-400">Next Milestone</span>
-                  <p className="font-bold text-indigo-400 mt-1">{selectedTeamModal.nextMilestone}</p>
+                  <span className={`text-[10px] font-black uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Next Milestone</span>
+                  <p className="font-bold text-indigo-600 dark:text-indigo-400 mt-1">{selectedTeamModal.nextMilestone}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-slate-400">Overall Progress</span>
+                  <span className={`text-[10px] font-black uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Overall Progress</span>
                   <div className="flex items-center space-x-2 mt-1">
-                    <span className="font-bold text-white">{selectedTeamModal.overallProgress}%</span>
-                    <div className="flex-1 bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{selectedTeamModal.overallProgress}%</span>
+                    <div className="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                       <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${selectedTeamModal.overallProgress}%` }} />
                     </div>
                   </div>
@@ -928,25 +941,55 @@ export default function FacultyMyTeamsView({ onSelectProject, currentTheme = 'pa
 
               {/* Latest Check-in & Risk Analysis */}
               {selectedTeamModal.latest_checkin && (
-                <div className={`p-3.5 rounded-xl border space-y-1 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-cyan-400">Latest Sprint Check-In</span>
-                  <p className="text-slate-300 leading-relaxed">{selectedTeamModal.latest_checkin}</p>
+                <div className={`p-3.5 rounded-xl border space-y-1.5 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[10px] font-black uppercase text-cyan-600 dark:text-cyan-400">Latest Sprint Check-In</span>
+                  <div className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
+                    isDark ? 'bg-slate-900/60 border-slate-800 text-slate-200' : 'bg-white border-slate-200 text-slate-800 font-normal shadow-xs'
+                  }`}>
+                    <ReactMarkdown
+                      components={{
+                        p: ({ node, ...props }) => <p className="mb-1.5 last:mb-0" {...props} />,
+                        strong: ({ node, ...props }) => <strong className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`} {...props} />,
+                        ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />,
+                        li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
+                        code: ({ node, inline, ...props }) => <code className={`px-1.5 py-0.5 rounded font-mono text-[11px] ${isDark ? 'bg-slate-800 text-cyan-300' : 'bg-slate-100 text-cyan-700'}`} {...props} />,
+                      }}
+                    >
+                      {cleanMarkdownContent(selectedTeamModal.latest_checkin)}
+                    </ReactMarkdown>
+                  </div>
                 </div>
               )}
 
               {selectedTeamModal.risk_analysis_summary && (
-                <div className={`p-3.5 rounded-xl border space-y-1 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase text-rose-400">AI Risk Assessment</span>
-                  <p className="text-slate-300 leading-relaxed">{selectedTeamModal.risk_analysis_summary}</p>
+                <div className={`p-3.5 rounded-xl border space-y-1.5 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400">AI Risk Assessment</span>
+                  <div className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
+                    isDark ? 'bg-slate-900/60 border-slate-800 text-slate-200' : 'bg-white border-slate-200 text-slate-800 font-normal shadow-xs'
+                  }`}>
+                    <ReactMarkdown
+                      components={{
+                        p: ({ node, ...props }) => <p className="mb-1.5 last:mb-0" {...props} />,
+                        strong: ({ node, ...props }) => <strong className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`} {...props} />,
+                        ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />,
+                        li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
+                        code: ({ node, inline, ...props }) => <code className={`px-1.5 py-0.5 rounded font-mono text-[11px] ${isDark ? 'bg-slate-800 text-rose-300' : 'bg-slate-100 text-rose-700'}`} {...props} />,
+                      }}
+                    >
+                      {cleanMarkdownContent(selectedTeamModal.risk_analysis_summary)}
+                    </ReactMarkdown>
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800">
               <button
                 onClick={() => setSelectedTeamModal(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
+                  isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                }`}
               >
                 Close Pod
               </button>

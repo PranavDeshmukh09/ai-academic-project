@@ -529,9 +529,9 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
 
             {/* Score Progress Bar */}
             <div className="space-y-1 text-left">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-400">
+              <div className={`flex items-center justify-between text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 <span>Normalized Percentage</span>
-                <span className="text-slate-200 font-black">{scorePercentage}%</span>
+                <span className={`font-black ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{scorePercentage}%</span>
               </div>
               <div className="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
                 <div 
@@ -546,20 +546,20 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
               <div className={`p-3 rounded-xl border text-left text-xs space-y-1 ${
                 isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}>
-                <div className="font-bold text-slate-200">{selectedProject.name}</div>
-                <div className="text-[11px] text-slate-400 truncate">{selectedProject.project_title}</div>
-                <div className="text-[10px] text-indigo-400 font-semibold">Guide: {selectedProject.guide_name || 'Dr. R. K. Sharma'}</div>
+                <div className={`font-bold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{selectedProject.name}</div>
+                <div className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{selectedProject.project_title}</div>
+                <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">Guide: {selectedProject.guide_name || 'Dr. R. K. Sharma'}</div>
               </div>
             )}
           </div>
 
           {/* Evaluated Stages Ledger */}
           <div className={`p-6 border rounded-2xl shadow-xs space-y-3.5 ${cardBg}`}>
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200/60 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
               <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Signed-Off Stages Ledger
               </h4>
-              <span className="text-[10px] font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
                 Semester Transcript
               </span>
             </div>
@@ -580,18 +580,18 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
                     }`}
                   >
                     <div>
-                      <span className="font-bold text-slate-200 block">{stg.name}</span>
-                      <span className="text-[10px] text-slate-400">{ev?.signedAt || 'Not evaluated yet'}</span>
+                      <span className={`font-bold block ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>{stg.name}</span>
+                      <span className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{ev?.signedAt || 'Not evaluated yet'}</span>
                     </div>
 
                     <div className="text-right shrink-0">
                       {ev ? (
                         <div>
-                          <span className="font-black text-emerald-400">{ev.scorePercentage}%</span>
-                          <span className="text-[10px] text-slate-400 block">Grade {ev.grade}</span>
+                          <span className="font-black text-emerald-500 dark:text-emerald-400">{ev.scorePercentage}%</span>
+                          <span className={`text-[10px] block ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Grade {ev.grade}</span>
                         </div>
                       ) : (
-                        <span className="text-[10px] font-bold text-slate-500">—</span>
+                        <span className="text-[10px] font-bold text-slate-400">—</span>
                       )}
                     </div>
                   </div>
@@ -608,20 +608,22 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
           <div className={`w-full max-w-2xl border rounded-2xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto ${
             isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
           }`}>
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200/60 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-2">
                 <SlidersIcon />
-                <h3 className="text-base font-black">Configure Evaluation Rubric & Parameter Weights</h3>
+                <h3 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>Configure Evaluation Rubric & Parameter Weights</h3>
               </div>
               <button
                 onClick={() => setShowRubricConfigModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className={`p-1 rounded-lg cursor-pointer ${
+                  isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                }`}
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-400">
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               Customize maximum marks and descriptions for the 6 core evaluation parameters according to your department's grading syllabus.
             </p>
 
@@ -639,13 +641,13 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
                         updated[idx].name = e.target.value;
                         setRubricParams(updated);
                       }}
-                      className={`font-bold p-1 border rounded-lg text-xs ${
-                        isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-800'
+                      className={`font-bold p-1.5 border rounded-lg text-xs ${
+                        isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900 shadow-xs'
                       }`}
                     />
 
                     <div className="flex items-center space-x-1.5 shrink-0">
-                      <span className="text-slate-400 text-[10px] font-bold">Max Marks:</span>
+                      <span className={`text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Max Marks:</span>
                       <input
                         type="number"
                         min="5"
@@ -656,8 +658,8 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
                           updated[idx].maxMarks = Number(e.target.value) || 10;
                           setRubricParams(updated);
                         }}
-                        className={`w-14 p-1 text-center font-bold border rounded-lg text-xs ${
-                          isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-800'
+                        className={`w-14 p-1.5 text-center font-bold border rounded-lg text-xs ${
+                          isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900 shadow-xs'
                         }`}
                       />
                     </div>
@@ -672,19 +674,19 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
                       setRubricParams(updated);
                     }}
                     placeholder="Rubric grading criteria description..."
-                    className={`w-full p-1.5 border rounded-lg text-[11px] ${
-                      isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
+                    className={`w-full p-2 border rounded-lg text-[11px] ${
+                      isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-800 shadow-xs'
                     }`}
                   />
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => handleSaveRubric(DEFAULT_RUBRIC_PARAMETERS)}
-                className="text-xs font-bold text-indigo-400 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 Reset to University Default Rubric
               </button>
@@ -693,7 +695,9 @@ export default function FacultyReviewsView({ currentTheme = 'pastel', onSelectPr
                 <button
                   type="button"
                   onClick={() => setShowRubricConfigModal(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                  className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
+                    isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                  }`}
                 >
                   Cancel
                 </button>

@@ -20,7 +20,7 @@ import FacultyDocumentsView from './pages/FacultyDocumentsView';
 import FacultyNotificationsView from './pages/FacultyNotificationsView';
 import Sidebar from './components/Sidebar';
 import MentorChat from './components/MentorChat';
-import { apiService } from './services/api';
+import { apiService, BASE_URL } from './services/api';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -55,6 +55,8 @@ export default function App() {
   ];
 
   useEffect(() => {
+    // Pre-warm backend on initial load (helps wake free-tier hosts early)
+    fetch(`${BASE_URL}/`).catch(() => {});
     const checkToken = async () => {
       const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
       if (token) {
@@ -113,7 +115,7 @@ export default function App() {
 
         const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
         if (token) {
-          const response = await fetch('http://localhost:8000/projects/', {
+          const response = await fetch(`${BASE_URL}/projects/`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -145,7 +147,7 @@ export default function App() {
     const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
     if (token) {
       try {
-        const response = await fetch('http://localhost:8000/projects/', {
+        const response = await fetch(`${BASE_URL}/projects/`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -183,7 +185,7 @@ export default function App() {
       
       const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
       if (token) {
-        const pResponse = await fetch('http://localhost:8000/projects/', {
+        const pResponse = await fetch(`${BASE_URL}/projects/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (pResponse.ok) {
@@ -209,7 +211,7 @@ export default function App() {
     setInitStage(0);
     try {
       const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8000/initialize', {
+      const response = await fetch(`${BASE_URL}/initialize`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -237,7 +239,7 @@ export default function App() {
       });
       const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
       if (token) {
-        const pResponse = await fetch('http://localhost:8000/projects/', {
+        const pResponse = await fetch(`${BASE_URL}/projects/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (pResponse.ok) {

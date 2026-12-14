@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BASE_URL } from '../services/api';
 
 export default function AgentTriggerDemo() {
   const [status, setStatus] = useState('idle'); // idle, loading, success, error
@@ -9,7 +10,7 @@ export default function AgentTriggerDemo() {
     setMessage('Initializing Multi-Agent Pipeline...');
     
     try {
-      const response = await fetch('http://localhost:8000/initialize', {
+      const response = await fetch(`${BASE_URL}/initialize`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

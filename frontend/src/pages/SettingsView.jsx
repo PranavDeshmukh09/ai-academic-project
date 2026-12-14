@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BASE_URL } from '../services/api';
 
 // --- Premium Vector SVG Icons ---
 const SlidersIcon = () => (
@@ -84,7 +85,7 @@ export default function SettingsView({ userProfile, currentTheme = 'pastel', onT
   const isDark = currentTheme === 'dark';
 
   const [sysConfig, setSysConfig] = useState({
-    apiEndpoint: 'http://localhost:8000',
+    apiEndpoint: BASE_URL,
     modelProvider: 'Gemini 3.6 Flash (High Reasoning)',
     temperature: 0.7,
     autoSqlMigrations: true,

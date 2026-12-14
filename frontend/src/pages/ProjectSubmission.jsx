@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BASE_URL } from '../services/api';
 
 // --- Vector Icons ---
 const RocketIcon = () => (
@@ -44,7 +45,7 @@ export default function ProjectSubmission({ onSubmitSuccess, onBack, currentThem
         ? technologies.split(',').map(t => t.trim()).filter(Boolean)
         : (Array.isArray(technologies) ? technologies : []);
 
-      const response = await fetch('http://localhost:8000/projects/', {
+      const response = await fetch(`${BASE_URL}/projects/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

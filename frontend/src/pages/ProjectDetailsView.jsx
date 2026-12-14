@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiService } from '../services/api';
+import { apiService, BASE_URL } from '../services/api';
 
 export default function ProjectDetailsView({ onCreateProject, onSelectProject, onProjectsChange, currentTheme = 'pastel' }) {
   const [projects, setProjects] = useState([]);
@@ -22,7 +22,7 @@ export default function ProjectDetailsView({ onCreateProject, onSelectProject, o
     if (!token) return;
 
     try {
-      const response = await fetch('http://localhost:8000/projects/', {
+      const response = await fetch(`${BASE_URL}/projects/`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

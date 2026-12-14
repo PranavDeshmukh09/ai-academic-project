@@ -3,6 +3,7 @@ fastapi
 uvicorn
 python-multipart
 pydantic
+email-validator
 python-dotenv
 python-jose
 bcrypt
@@ -10,19 +11,14 @@ passlib
 
 # Database 
 supabase
-pinecone-client
+pinecone
 
 # AI & Orchestration
-langchain
 langgraph
-langchain-groq
-langchain-google-genai
+google-genai
 
 # RAG specific libraries
-langchain-huggingface
 pypdf
-sentence-transformers
 
-# Utilities & Interfaces
-streamlit
+# Utilities
 requests

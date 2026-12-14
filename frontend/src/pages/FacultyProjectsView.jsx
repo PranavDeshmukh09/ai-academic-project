@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { apiService } from '../services/api';
+
+// Helper to sanitize markdown content and remove reasoning artifacts
+const cleanMarkdownContent = (text) => {
+  if (!text) return '';
+  let cleaned = String(text);
+  cleaned = cleaned.replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '');
+  cleaned = cleaned.replace(/<\/?reasoning>/gi, '');
+  cleaned = cleaned.replace(/^```(?:markdown)?\n([\s\S]*?)\n```$/i, '$1');
+  return cleaned.trim();
+};
 
 // --- Vector Icons ---
 const FolderKanbanIcon = () => (
@@ -307,25 +318,25 @@ export default function FacultyProjectsView({ currentTheme = 'pastel', onSelectP
                   <h3 className={`text-sm font-black leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     {p.project_title || 'Capstone Project'}
                   </h3>
-                  <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
-                    Lead: <strong className="text-slate-300">{p.name}</strong> (Student ID: #{p.student_id} • Proj #{p.project_id || 'N/A'})
+                  <p className={`text-[11px] font-semibold mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Lead: <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>{p.name}</strong> (Student ID: #{p.student_id} • Proj #{p.project_id || 'N/A'})
                   </p>
                 </div>
 
                 {/* Progress Bar */}
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                  <div className={`flex items-center justify-between text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     <span>Overall Progress</span>
-                    <span className="text-slate-200 font-black">{progress}%</span>
+                    <span className={`font-black ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{progress}%</span>
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
                     <div className="bg-gradient-to-r from-indigo-500 to-purple-600 h-full rounded-full" style={{ width: `${progress}%` }} />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 pt-1">
-                  <span>Guide: <strong className="text-slate-300">{p.guide_name || 'Dr. R. K. Sharma'}</strong></span>
-                  <span>Dept: <strong className="text-slate-300">{p.department}</strong></span>
+                <div className={`flex items-center justify-between text-[10px] font-semibold pt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  <span>Guide: <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>{p.guide_name || 'Dr. R. K. Sharma'}</strong></span>
+                  <span>Dept: <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>{p.department}</strong></span>
                 </div>
               </div>
 
@@ -333,7 +344,11 @@ export default function FacultyProjectsView({ currentTheme = 'pastel', onSelectP
               <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2">
                 <button
                   onClick={() => setInspectingProject(p)}
-                  className="flex-1 py-1.5 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer border ${
+                    isDark 
+                      ? 'bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border-indigo-500/20' 
+                      : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                  }`}
                 >
                   <EyeIcon />
                   <span>Inspect Details</span>
@@ -341,7 +356,11 @@ export default function FacultyProjectsView({ currentTheme = 'pastel', onSelectP
 
                 <button
                   onClick={() => onSelectProject && onSelectProject(p)}
-                  className="p-2 border border-slate-700 hover:bg-slate-800 text-slate-300 rounded-xl transition-all cursor-pointer"
+                  className={`p-2 border rounded-xl transition-all cursor-pointer ${
+                    isDark 
+                      ? 'border-slate-700 hover:bg-slate-800 text-slate-300' 
+                      : 'border-slate-200 hover:bg-slate-100 text-slate-600'
+                  }`}
                   title="Open Real-time Chat Channel"
                 >
                   <MessageSquareIcon />
@@ -360,28 +379,121 @@ export default function FacultyProjectsView({ currentTheme = 'pastel', onSelectP
           }`}>
             <div className="flex items-center justify-between border-b pb-3 border-slate-200/60 dark:border-slate-800">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-400">{inspectingProject.domain}</span>
-                <h3 className="text-base font-black">{inspectingProject.project_title}</h3>
-                <p className="text-xs text-slate-400 font-semibold">
-                  Student Lead: {inspectingProject.name} (ID: #{inspectingProject.student_id})
+                <span className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">{inspectingProject.domain}</span>
+                <h3 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>{inspectingProject.project_title}</h3>
+                <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  Student Lead: <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>{inspectingProject.name}</strong> (ID: #{inspectingProject.student_id})
                 </p>
               </div>
-              <button onClick={() => setInspectingProject(null)} className="text-slate-400 hover:text-white cursor-pointer">✕</button>
+              <button 
+                onClick={() => setInspectingProject(null)} 
+                className={`text-lg font-bold p-1 rounded-lg transition-colors cursor-pointer ${
+                  isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                ✕
+              </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className={`p-4 rounded-xl border space-y-1.5 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                <h4 className="font-bold text-slate-200">Project Telemetry & Plan Overview</h4>
-                <div className="font-mono whitespace-pre-wrap max-h-48 overflow-y-auto text-[11px] text-slate-300 leading-relaxed">
-                  {inspectingProject.project_plan || 'No detailed plan loaded.'}
+              <div className={`p-4 rounded-xl border space-y-2 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <h4 className={`font-bold text-xs ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Project Telemetry & Plan Overview</h4>
+                <div className={`max-h-60 overflow-y-auto text-xs leading-relaxed p-4 rounded-xl border ${
+                  isDark 
+                    ? 'bg-slate-950/60 border-slate-800 text-slate-200' 
+                    : 'bg-white border-slate-200 text-slate-800 font-normal shadow-xs'
+                }`}>
+                  {inspectingProject.project_plan ? (
+                    <ReactMarkdown
+                      components={{
+                        h1: ({ node, ...props }) => (
+                          <h1 className={`text-sm font-black mt-2 mb-2 pb-1 border-b ${isDark ? 'text-indigo-400 border-slate-800' : 'text-indigo-600 border-slate-200'}`} {...props} />
+                        ),
+                        h2: ({ node, ...props }) => (
+                          <h2 className={`text-xs font-black mt-3 mb-1.5 ${isDark ? 'text-slate-100' : 'text-slate-900'}`} {...props} />
+                        ),
+                        h3: ({ node, ...props }) => (
+                          <h3 className={`text-xs font-bold mt-2.5 mb-1 ${isDark ? 'text-slate-200' : 'text-slate-800'}`} {...props} />
+                        ),
+                        p: ({ node, ...props }) => (
+                          <p className="mb-2 last:mb-0 leading-relaxed" {...props} />
+                        ),
+                        strong: ({ node, ...props }) => (
+                          <strong className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`} {...props} />
+                        ),
+                        ul: ({ node, ...props }) => (
+                          <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />
+                        ),
+                        ol: ({ node, ...props }) => (
+                          <ol className="list-decimal pl-4 mb-2 space-y-1" {...props} />
+                        ),
+                        li: ({ node, ...props }) => (
+                          <li className="leading-relaxed" {...props} />
+                        ),
+                        hr: ({ node, ...props }) => (
+                          <hr className={`my-2.5 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`} {...props} />
+                        ),
+                        code: ({ node, inline, ...props }) => (
+                          <code className={`px-1.5 py-0.5 rounded font-mono text-[11px] ${
+                            isDark ? 'bg-slate-800 text-indigo-300' : 'bg-slate-100 text-indigo-700'
+                          }`} {...props} />
+                        ),
+                      }}
+                    >
+                      {cleanMarkdownContent(inspectingProject.project_plan)}
+                    </ReactMarkdown>
+                  ) : (
+                    <span className="italic text-slate-400">No detailed plan loaded.</span>
+                  )}
                 </div>
               </div>
 
               {inspectingProject.tech_stack && (
-                <div className={`p-4 rounded-xl border space-y-1.5 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <h4 className="font-bold text-slate-200">Technical Architecture & Stack</h4>
-                  <div className="font-mono whitespace-pre-wrap max-h-36 overflow-y-auto text-[11px] text-slate-300 leading-relaxed">
-                    {inspectingProject.tech_stack}
+                <div className={`p-4 rounded-xl border space-y-2 ${isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <h4 className={`font-bold text-xs ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Technical Architecture & Stack</h4>
+                  <div className={`max-h-40 overflow-y-auto text-xs leading-relaxed p-4 rounded-xl border ${
+                    isDark 
+                      ? 'bg-slate-950/60 border-slate-800 text-slate-200' 
+                      : 'bg-white border-slate-200 text-slate-800 font-normal shadow-xs'
+                  }`}>
+                    <ReactMarkdown
+                      components={{
+                        h1: ({ node, ...props }) => (
+                          <h1 className={`text-sm font-black mt-2 mb-2 pb-1 border-b ${isDark ? 'text-indigo-400 border-slate-800' : 'text-indigo-600 border-slate-200'}`} {...props} />
+                        ),
+                        h2: ({ node, ...props }) => (
+                          <h2 className={`text-xs font-black mt-2.5 mb-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`} {...props} />
+                        ),
+                        h3: ({ node, ...props }) => (
+                          <h3 className={`text-xs font-bold mt-2 mb-1 ${isDark ? 'text-slate-200' : 'text-slate-800'}`} {...props} />
+                        ),
+                        p: ({ node, ...props }) => (
+                          <p className="mb-2 last:mb-0 leading-relaxed" {...props} />
+                        ),
+                        strong: ({ node, ...props }) => (
+                          <strong className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`} {...props} />
+                        ),
+                        ul: ({ node, ...props }) => (
+                          <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />
+                        ),
+                        ol: ({ node, ...props }) => (
+                          <ol className="list-decimal pl-4 mb-2 space-y-1" {...props} />
+                        ),
+                        li: ({ node, ...props }) => (
+                          <li className="leading-relaxed" {...props} />
+                        ),
+                        hr: ({ node, ...props }) => (
+                          <hr className={`my-2.5 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`} {...props} />
+                        ),
+                        code: ({ node, inline, ...props }) => (
+                          <code className={`px-1.5 py-0.5 rounded font-mono text-[11px] ${
+                            isDark ? 'bg-slate-800 text-indigo-300' : 'bg-slate-100 text-indigo-700'
+                          }`} {...props} />
+                        ),
+                      }}
+                    >
+                      {cleanMarkdownContent(inspectingProject.tech_stack)}
+                    </ReactMarkdown>
                   </div>
                 </div>
               )}
@@ -390,7 +502,11 @@ export default function FacultyProjectsView({ currentTheme = 'pastel', onSelectP
             <div className="flex items-center justify-end space-x-2 pt-3 border-t border-slate-200/60 dark:border-slate-800">
               <button
                 onClick={() => setInspectingProject(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer border ${
+                  isDark 
+                    ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' 
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                }`}
               >
                 Close
               </button>

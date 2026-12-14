@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import mermaid from 'mermaid';
-import { apiService } from '../services/api';
+import { apiService, BASE_URL } from '../services/api';
 
 mermaid.initialize({
   startOnLoad: false,
@@ -247,7 +247,7 @@ export default function MentorChat({ student, project, onProjectsChange, current
     const fetchMemory = async () => {
       setFetchingMemory(true);
       try {
-        const response = await fetch(`http://localhost:8000/projects/${project.project_id}/memory`);
+        const response = await fetch(`${BASE_URL}/projects/${project.project_id}/memory`);
         if (response.ok) {
           const data = await response.json();
           // Load document states
